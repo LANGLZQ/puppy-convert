@@ -2,10 +2,10 @@
 import csv, io, json, posixpath, re, zipfile, zlib
 from urllib.parse import unquote
 from html.parser import HTMLParser
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from xml.etree import ElementTree as ET
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 MAX_INPUT_BYTES = 100 * 1024 * 1024
 MAX_ZIP_ENTRIES = 2000
 MAX_ZIP_UNCOMPRESSED = 200 * 1024 * 1024
@@ -391,7 +391,7 @@ def _pptx_texts(root):
 
 def _pptx_slide(z, path):
     root=ET.fromstring(z.read(path))
-    rels=_rels(z, str(Path(path).parent/"_rels"/(Path(path).name+".rels")))
+    rels=_rels(z, str(PurePosixPath(path).parent/"_rels"/(PurePosixPath(path).name+".rels")))
     # table-cell paragraph ids to skip
     tc_para_ids=set()
     for tc in root.iter():
@@ -433,7 +433,7 @@ def _pptx_slide(z, path):
     notes=""
     for rid,target in rels.items():
         if "notesSlide" in target:
-            npath=str(Path(path).parent.parent/"notesSlides"/Path(target).name)
+            npath=str(PurePosixPath(path).parent.parent/"notesSlides"/PurePosixPath(target).name)  # zip 条目恒用 /，Windows Path 会拼出反斜杠查不到备注
             if npath in z.namelist():
                 nroot=ET.fromstring(z.read(npath))
                 texts=[]
