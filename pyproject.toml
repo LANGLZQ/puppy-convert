@@ -1,6 +1,6 @@
 [project]
 name = "puppy-convert"
-version = "1.1.0"
+version = "1.1.1"
 description = "小狗文档转换：文档转 Markdown（无广告，纯标准库）"
 requires-python = ">=3.9"
 dependencies = []

@@ -1,4 +1,4 @@
-# 小狗文档转换 puppy-convert v1.1.0
+# 小狗文档转换 puppy-convert v1.1.1
 
 文档转 Markdown，本地转换，无广告、无 360 式捆绑、无会员。纯 Python 标准库 + tkinter，零第三方依赖；docx/xlsx/pptx 用 zipfile + XML 自写解析（只读内存、不解压落盘，zip 内路径防穿越）。
 

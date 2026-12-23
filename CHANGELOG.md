@@ -1,4 +1,7 @@
 # Changelog
+
+## v1.1.1 - 2026-12-23
+- 修 Windows 上 PPTX 讲者备注丢失：zip 条目路径改用 PurePosixPath 拼接（Windows Path 拼反斜杠与 zip 内正斜杠不匹配）。
 ## v1.1.0 - 2026-12-23
 - 新增 EPUB 转换：container.xml→OPF，按 spine 顺序转章节，带书名/作者，跳过 linear=no。
 - 新增 ZIP 遍历转换：包内支持文档合并一篇 Markdown，嵌套 zip 不递归，逐文件失败只标注不中断。
