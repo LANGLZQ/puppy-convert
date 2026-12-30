@@ -17,7 +17,7 @@ class App:
     def __init__(self, root):
         self.root=root; self.theme="light"
         root.title(f"小狗文档转换 v{VERSION}"); root.geometry("860x620"); root.minsize(720,520)
-        self.src=tk.StringVar(); self.out=tk.StringVar(); self.status=tk.StringVar(value="选文件或目录，点转换。输出不覆盖已有文件。")
+        self.src=tk.StringVar(); self.out=tk.StringVar(); self.track_changes=tk.StringVar(value="accept"); self.status=tk.StringVar(value="选文件或目录，点转换。输出不覆盖已有文件。")
         self._build(); self._apply()
     def _build(self):
         pad={"padx":10,"pady":6}
@@ -35,11 +35,17 @@ class App:
         ttk.Entry(g2,textvariable=self.out).pack(side="left",fill="x",expand=True,padx=6,pady=6)
         ttk.Button(g2,text="选输出目录",command=self._pick_out).pack(side="left",padx=3)
 
-        g3=ttk.LabelFrame(self.root,text="③ 转换"); g3.pack(fill="x",**pad)
+        g_opt=ttk.LabelFrame(self.root,text="③ 选项"); g_opt.pack(fill="x",**pad)
+        ttk.Label(g_opt,text="docx 修订痕迹：").pack(side="left",padx=6,pady=6)
+        ttk.Combobox(g_opt,textvariable=self.track_changes,state="readonly",width=10,
+                     values=("accept","reject","all")).pack(side="left",padx=3)
+        ttk.Label(g_opt,text="accept=接受全部修订（默认） · reject=拒绝全部修订（恢复删除） · all=双保留并标记作者/日期").pack(side="left",padx=6)
+
+        g3=ttk.LabelFrame(self.root,text="④ 转换"); g3.pack(fill="x",**pad)
         ttk.Button(g3,text="▶ 开始转换",command=self._run).pack(side="left",padx=6,pady=6)
         ttk.Label(g3,text="支持："+" ".join(sorted(SUPPORTED))).pack(side="left",padx=6)
 
-        g4=ttk.LabelFrame(self.root,text="④ 结果预览 / 日志"); g4.pack(fill="both",expand=True,**pad)
+        g4=ttk.LabelFrame(self.root,text="⑤ 结果预览 / 日志"); g4.pack(fill="both",expand=True,**pad)
         self.text=tk.Text(g4,wrap="word",height=14); self.text.pack(fill="both",expand=True,padx=6,pady=6)
         ttk.Label(self.root,textvariable=self.status).pack(fill="x",**pad)
         self._log("支持格式：\n"+"\n".join(f"{e}  {d}" for e,d in FORMATS)+"\n\n注：PDF 为粗提取，扫描件不支持。")
@@ -78,13 +84,13 @@ class App:
             p=Path(src)
             if p.is_dir():
                 target=out or str(p/"markdown")
-                r=batch_convert(p,target)
+                r=batch_convert(p,target,track_changes=self.track_changes.get())
                 msg=r["summary"]+"\n"+"\n".join(f"✓ {c['src']} -> {c['out']}" for c in r["converted"])
                 msg+="\n"+"\n".join(f"跳过 {s['src']}（{s['reason']}）" for s in r["skipped"])
                 msg+="\n"+"\n".join(f"失败 {s['src']}：{s['error']}" for s in r["failed"])
                 self.root.after(0,lambda:(self._log(msg),self.status.set(r["summary"])))
             else:
-                r=convert_file(p, out or None)
+                r=convert_file(p, out or None, track_changes=self.track_changes.get())
                 self.root.after(0,lambda:(self._log(r["markdown"]),self.status.set(f"✓ 已保存 {r['out']}（{r['chars']} 字符）")))
         except Exception as e:
             self.root.after(0,lambda e=e:(self._log(f"错误：{e}"),self.status.set("转换失败")))
